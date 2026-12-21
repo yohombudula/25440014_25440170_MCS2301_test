@@ -1,0 +1,3 @@
+[Expr [Or [And [Not [Cmp [Add [Add [Add [Mul [Unary [Pow [Prim '2'] '^' [Unary [Pow [Prim '3'] '^' [Unary [Pow [Prim '2']]]]]]]]] '-' [Mul [Unary [Pow [Prim '4']]]]] '-' [Mul [Mul [Unary [Pow [Prim '1']]]] '*' [Unary [Pow [Prim '4']]]]]]]]]]
+[Expr [Or [And [And [Not [Cmp [Add [Add [Mul [Unary [Pow [Prim '1']]]]] '+' [Mul [Unary [Pow [Prim '2']]]]] '<=' [Add [Mul [Unary [Pow [Prim '3']]]]]]]] 'and' [Not [Cmp [Add [Mul [Unary [Pow [Prim '4']]]]] '!=' [Add [Mul [Unary [Pow [Prim '5']]]]]]]]]]
+[Expr [Or [And [Not [Cmp [Add [Mul [Mul [Unary '-' [Unary [Pow [Prim '2'] '^' [Unary [Pow [Prim '2']]]]]]] '*' [Unary [Pow [Prim '3']]]]]]]]]]

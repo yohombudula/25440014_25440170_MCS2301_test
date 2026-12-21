@@ -1,0 +1,58 @@
+(* MiniLang grammar -- variant d1 = 4, d2 = 0
+   (index numbers 25440014 and 25440170)
+   Rule 1: ^ is right-associative (d1 is even).
+   Construct A (digit 4): comparisons <= and !=
+   Construct B (digit 0): unary minus -e
+
+   One nonterminal per precedence level, lowest first:
+   or < and < not < comparison < + - < * / < unary minus < ^ < primary.
+   Left recursion  = left-associative.
+   Right recursion = right-associative.
+   No recursion    = non-associative. *)
+
+program  = expr ;
+
+expr     = "let" IDENT "=" expr "in" expr
+         | "let" "fun" IDENT "(" IDENT ")" "=" expr "in" expr
+         | "if" expr "then" expr "else" expr
+         | or_expr ;
+
+or_expr  = or_expr "or" and_expr
+         | and_expr ;
+
+and_expr = and_expr "and" not_expr
+         | not_expr ;
+
+not_expr = "not" not_expr
+         | cmp_expr ;
+
+cmp_expr = add_expr ( "<" | "==" | "<=" | "!=" ) add_expr
+         | add_expr ;
+
+add_expr = add_expr ( "+" | "-" ) mul_expr
+         | mul_expr ;
+
+mul_expr = mul_expr ( "*" | "/" ) unary_expr
+         | unary_expr ;
+
+unary_expr = "-" unary_expr
+         | pow_expr ;
+
+pow_expr = primary "^" unary_expr
+         | primary ;
+
+primary  = INT
+         | "true"
+         | "false"
+         | IDENT
+         | IDENT "(" expr ")"
+         | "(" expr ")" ;
+
+(* Lexical rules *)
+INT      = digit { digit } ;
+IDENT    = letter { letter | digit | "_" } ;   (* but not a keyword *)
+digit    = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+letter   = "a" | ... | "z" | "A" | ... | "Z" ;
+
+(* Keywords: let fun in if then else and or not true false
+   Comments run from # to the end of the line. *)

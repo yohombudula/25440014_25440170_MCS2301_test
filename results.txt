@@ -1,0 +1,276 @@
+========================================================================
+public/example.ml
+------------------------------------------------------------------------
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+------------------------------------------------------------------------
+$ python minilang.py ast public/example.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS]
+$ python minilang.py check public/example.ml
+OK
+[PASS]
+$ python minilang.py run public/example.ml --scope=static
+7
+[PASS]
+$ python minilang.py run public/example.ml --scope=dynamic
+0
+[PASS]
+
+========================================================================
+tests/t01_power_sentence.ml
+------------------------------------------------------------------------
+# expect ast: (- (- (^ 2 (^ 3 2)) 4) (* 1 4))
+# expect check: OK
+# expect static: 504
+# expect dynamic: 504
+2 ^ 3 ^ 2 - 4 - 1 * 4
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t01_power_sentence.ml
+(- (- (^ 2 (^ 3 2)) 4) (* 1 4))
+[PASS]
+$ python minilang.py check tests/t01_power_sentence.ml
+OK
+[PASS]
+$ python minilang.py run tests/t01_power_sentence.ml --scope=static
+504
+[PASS]
+$ python minilang.py run tests/t01_power_sentence.ml --scope=dynamic
+504
+[PASS]
+
+========================================================================
+tests/t02_construct_a.ml
+------------------------------------------------------------------------
+# expect ast: (and (<= (+ 1 2) 3) (!= 4 5))
+# expect check: OK
+# expect static: true
+# expect dynamic: true
+1 + 2 <= 3 and 4 != 5
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t02_construct_a.ml
+(and (<= (+ 1 2) 3) (!= 4 5))
+[PASS]
+$ python minilang.py check tests/t02_construct_a.ml
+OK
+[PASS]
+$ python minilang.py run tests/t02_construct_a.ml --scope=static
+true
+[PASS]
+$ python minilang.py run tests/t02_construct_a.ml --scope=dynamic
+true
+[PASS]
+
+========================================================================
+tests/t03_construct_b.ml
+------------------------------------------------------------------------
+# expect ast: (* (neg (^ 2 2)) 3)
+# expect check: OK
+# expect static: -12
+# expect dynamic: -12
+- 2 ^ 2 * 3
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t03_construct_b.ml
+(* (neg (^ 2 2)) 3)
+[PASS]
+$ python minilang.py check tests/t03_construct_b.ml
+OK
+[PASS]
+$ python minilang.py run tests/t03_construct_b.ml --scope=static
+-12
+[PASS]
+$ python minilang.py run tests/t03_construct_b.ml --scope=dynamic
+-12
+[PASS]
+
+========================================================================
+tests/t04_division_bools.ml
+------------------------------------------------------------------------
+# expect ast: (let neg (neg 7) (let ok (== (/ neg 2) (neg 3)) (if (and (!= ok false) (not (<= neg (neg 8)))) (- (/ neg 2) (neg 1)) 0)))
+# expect check: OK
+# expect static: -2
+# expect dynamic: -2
+let neg = -7 in
+let ok = neg / 2 == -3 in
+if ok != false and not (neg <= -8)
+then neg / 2 - - 1
+else 0
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t04_division_bools.ml
+(let neg (neg 7) (let ok (== (/ neg 2) (neg 3)) (if (and (!= ok false) (not (<= neg (neg 8)))) (- (/ neg 2) (neg 1)) 0)))
+[PASS]
+$ python minilang.py check tests/t04_division_bools.ml
+OK
+[PASS]
+$ python minilang.py run tests/t04_division_bools.ml --scope=static
+-2
+[PASS]
+$ python minilang.py run tests/t04_division_bools.ml --scope=dynamic
+-2
+[PASS]
+
+========================================================================
+tests/t05_scope_shadow.ml
+------------------------------------------------------------------------
+# expect ast: (let base 2 (fun grow n (neg (^ n base)) (let base 3 (call grow 2))))
+# expect check: OK
+# expect static: -4
+# expect dynamic: -8
+let base = 2 in
+let fun grow(n) = -n ^ base in
+let base = 3 in
+grow(2)
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t05_scope_shadow.ml
+(let base 2 (fun grow n (neg (^ n base)) (let base 3 (call grow 2))))
+[PASS]
+$ python minilang.py check tests/t05_scope_shadow.ml
+OK
+[PASS]
+$ python minilang.py run tests/t05_scope_shadow.ml --scope=static
+-4
+[PASS]
+$ python minilang.py run tests/t05_scope_shadow.ml --scope=dynamic
+-8
+[PASS]
+
+========================================================================
+tests/t06_scope_param.ml
+------------------------------------------------------------------------
+# expect ast: (let n 100 (fun addn k (+ k n) (fun twice n (+ (call addn n) (call addn n)) (if (<= (call twice 5) 50) 1 0))))
+# expect check: OK
+# expect static: 0
+# expect dynamic: 1
+let n = 100 in
+let fun addn(k) = k + n in
+let fun twice(n) = addn(n) + addn(n) in
+if twice(5) <= 50 then 1 else 0
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t06_scope_param.ml
+(let n 100 (fun addn k (+ k n) (fun twice n (+ (call addn n) (call addn n)) (if (<= (call twice 5) 50) 1 0))))
+[PASS]
+$ python minilang.py check tests/t06_scope_param.ml
+OK
+[PASS]
+$ python minilang.py run tests/t06_scope_param.ml --scope=static
+0
+[PASS]
+$ python minilang.py run tests/t06_scope_param.ml --scope=dynamic
+1
+[PASS]
+
+========================================================================
+tests/t07_runtime_divzero.ml
+------------------------------------------------------------------------
+# expect ast: (let d (- 3 3) (/ 10 d))
+# expect check: OK
+# expect static: RUNTIME ERROR: division by zero
+# expect dynamic: RUNTIME ERROR: division by zero
+let d = 3 - 3 in
+10 / d
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t07_runtime_divzero.ml
+(let d (- 3 3) (/ 10 d))
+[PASS]
+$ python minilang.py check tests/t07_runtime_divzero.ml
+OK
+[PASS]
+$ python minilang.py run tests/t07_runtime_divzero.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS]
+$ python minilang.py run tests/t07_runtime_divzero.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS]
+
+========================================================================
+tests/t08_type_if_branches.ml
+------------------------------------------------------------------------
+# expect ast: (if (<= 1 2) 3 true)
+# expect check: TYPE ERROR: if branches have different types: int and bool
+if 1 <= 2 then 3 else true
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t08_type_if_branches.ml
+(if (<= 1 2) 3 true)
+[PASS]
+$ python minilang.py check tests/t08_type_if_branches.ml
+TYPE ERROR: if branches have different types: int and bool
+[PASS]
+
+========================================================================
+tests/t09_type_bool_argument.ml
+------------------------------------------------------------------------
+# expect ast: (fun inc x (+ x 1) (call inc (!= 4 5)))
+# expect check: TYPE ERROR: argument of function 'inc' must be int, got bool
+let fun inc(x) = x + 1 in
+inc(4 != 5)
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t09_type_bool_argument.ml
+(fun inc x (+ x 1) (call inc (!= 4 5)))
+[PASS]
+$ python minilang.py check tests/t09_type_bool_argument.ml
+TYPE ERROR: argument of function 'inc' must be int, got bool
+[PASS]
+
+========================================================================
+tests/t10_parse_missing_in.ml
+------------------------------------------------------------------------
+# expect ast: PARSE ERROR at 3:1: expected 'in'
+let x = 5
+x + 1
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t10_parse_missing_in.ml
+PARSE ERROR at 3:1: expected 'in'
+[PASS]
+
+========================================================================
+tests/t11_parse_chained_cmp.ml
+------------------------------------------------------------------------
+# expect ast: PARSE ERROR at 2:8: expected end of input
+1 <= 2 != 3
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t11_parse_chained_cmp.ml
+PARSE ERROR at 2:8: expected end of input
+[PASS]
+
+========================================================================
+tests/t12_parse_missing_operand.ml
+------------------------------------------------------------------------
+# expect ast: PARSE ERROR at 2:7: expected expression
+3 * - + 2
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t12_parse_missing_operand.ml
+PARSE ERROR at 2:7: expected expression
+[PASS]
+
+========================================================================
+tests/t13_runtime_neg_exponent.ml
+------------------------------------------------------------------------
+# expect ast: (let e 1 (^ 2 (neg e)))
+# expect check: OK
+# expect static: RUNTIME ERROR: negative exponent
+# expect dynamic: RUNTIME ERROR: negative exponent
+let e = 1 in
+2 ^ -e
+------------------------------------------------------------------------
+$ python minilang.py ast tests/t13_runtime_neg_exponent.ml
+(let e 1 (^ 2 (neg e)))
+[PASS]
+$ python minilang.py check tests/t13_runtime_neg_exponent.ml
+OK
+[PASS]
+$ python minilang.py run tests/t13_runtime_neg_exponent.ml --scope=static
+RUNTIME ERROR: negative exponent
+[PASS]
+$ python minilang.py run tests/t13_runtime_neg_exponent.ml --scope=dynamic
+RUNTIME ERROR: negative exponent
+[PASS]
+
+SUMMARY: 43 passed, 0 failed
