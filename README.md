@@ -2,14 +2,14 @@
 
 | Member | Index number |
 |---|---|
-| Y.D. Abeysinghe | 25440014 |
-| H.K. Dissanayake | 25440170 |
+| Y.D.Abeysinghe | 25440014 |
+| H.K.Dissanayake | 25440170 |
 
 - **Variant:** d1 = 4, d2 = 0
   - Rule 1: `^` is right-associative (`2 ^ 3 ^ 2 = 512`)
   - Construct A: comparisons `<=` and `!=`
   - Construct B: unary minus `-e` (`-2 ^ 2 = -4`)
-- **Video (unlisted YouTube):** [Add your unlisted YouTube video URL before submission]
+- **Video (unlisted YouTube):** 
 
 ## Requirements
 
@@ -80,15 +80,3 @@ python minilang.py run   tests/t05_scope_shadow.ml --scope=dynamic
 | `tools/parse_tree.py` | helper that prints a bracketed parse tree |
 | `variant.txt` | d1 and d2 |
 | `run_tests.py`, `results.txt` | test runner and its output |
-
-
-## Submission checks before finalising
-
-- Confirm the full member names required by your lecturer; the supplied report/slides identify members by initials.
-- Add the unlisted YouTube URL above and in the report.
-- The supplied `results.txt` reports 43 passing checks using the included stand-in runner. The assignment brief requires the official LMS starter-kit runner and five public LMS tests. Replace/regenerate `results.txt` and update the report appendix after adding those tests.
-- Do not create the final Git tag until the code, official tests, report and video links have been checked.
-
-## Repository
-
-https://github.com/yohombudula/25440014_25440170_MCS2301

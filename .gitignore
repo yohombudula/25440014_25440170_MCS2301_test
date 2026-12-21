@@ -1,5 +1,2 @@
 __pycache__/
-*.py[cod]
-.venv/
-venv/
-.DS_Store
+*.pyc
